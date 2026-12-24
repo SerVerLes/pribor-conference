@@ -1,6 +1,6 @@
 "use client"
 import {useCallback,useEffect,useRef,useState} from 'react'
-import {Check,ChevronUp,Clock3,CreditCard,Mail,LockKeyhole,RefreshCw,Store,TicketCheck} from 'lucide-react'
+import {Check,ChevronUp,Clock3,CreditCard,LockKeyhole,RefreshCw,Store,TicketCheck} from 'lucide-react'
 
 const zones = ['A','B','C']
 const stands = zones.map(zone => Array.from({length:6}, (_, i) => zone+'0'+(i+1)))
@@ -31,21 +31,6 @@ function valid(data:Board) {
 }
 function time(ms:number) {
   return new Date(ms).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' мск'
-}
-
-function Payment({mine, selected}:{mine:Pass|null, selected:string}) {
-  const stand=mine?.stand || selected
-  const subject='Оплата выставочного стенда'+(stand?' '+stand:'')
-  const request='Здравствуйте!'+(mine?' У меня предварительная бронь стенда '+mine.stand+' (номер брони '+mine.receipt+').':stand?' Меня интересует стенд '+stand+'.':' Меня интересует участие в выставке научных приборов.')+
-    ' Подскажите, пожалуйста, стоимость размещения и пришлите ссылку на оплату или счёт, когда это будет возможно.'
-  const href='mailto:scientific_device_2025@bk.ru?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(request)
-  return <section className="xp-payment" id="stand-payment" aria-labelledby="payment-heading" tabIndex={-1}>
-    <div>
-      <h3 id="payment-heading">Оплата стенда{stand?' '+stand:''}</h3>
-      <p>Тарифы пока не утверждены. Уточнить стоимость и запросить ссылку на оплату можно у оргкомитета.</p>
-    </div>
-    <a className="btn primary" href={href}><Mail size={19} aria-hidden/>Запросить ссылку на оплату</a>
-  </section>
 }
 
 export function Exhibition({mode}:{mode:Mode}) {
@@ -174,14 +159,15 @@ export function Exhibition({mode}:{mode:Mode}) {
           <p>{selected?'Зона '+selected[0]+', место '+Number(selected.slice(1))+'. После подтверждения стенд будет занят для остальных участников.':free?'Нажмите на свободное место на схеме и подтвердите предварительную бронь.':'Стенды появятся на схеме, когда кто-то отменит бронь или истечёт её срок.'}</p>
           {free>0&&<button className="btn primary" disabled={!selected||saving} onClick={()=>sync('hold',selected)}>{saving?'Бронируем…':selected?'Забронировать '+selected:'Забронировать'}</button>}
          </>}
-        {!preview&&!confirm&&<a className="xp-pay-link" href="#stand-payment"><CreditCard size={19} aria-hidden/>Оплата стенда</a>}
+        {!preview&&!confirm&&<button type="button" className="btn xp-pay" id="stand-payment" disabled title="Онлайн-оплата пока недоступна">
+          <CreditCard size={19} aria-hidden/>Оплатить стенд
+        </button>}
         {note&&<p className="xp-note" role="status">{note}</p>}
         {!preview&&<div className="xp-time"><Clock3 size={18}/><span>Бронь действует 24 часа. Отменить её можно в том же браузере.</span></div>}
       </aside>
     </div>
-    {!preview&&<Payment mine={mine} selected={selected}/>}
     <div className="xp-terms"><h3>Условия участия</h3>
-      <p>Расположение и номера стендов предварительные.{!preview&&' Предварительная бронь не гарантирует место на выставке.'}</p>
+      <p>Расположение и номера стендов предварительные. Тарифы пока не утверждены.{!preview&&' Предварительная бронь не гарантирует место на выставке.'}</p>
       {!preview&&<p>Занятость обновляется каждые 10 секунд. В одном браузере можно забронировать один стенд.</p>}
     </div>
   </section>
