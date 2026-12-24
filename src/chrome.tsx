@@ -2,6 +2,8 @@
 import {useEffect,useRef,useState} from 'react'
 import {ChevronDown, UserRound, Menu, X, Mail, MapPin, Phone, Map as MapIcon, Image as Photo, Building2} from 'lucide-react'
 
+// Use a fresh page URL for visitors who still have the initial HTML cached.
+export const exhibitionUrl='./exhibition.html?v=b8d0e87'
 const menu=[
  {text:"Главная",url:"./index.html"},
  {text:"О конференции",links:[
@@ -9,7 +11,7 @@ const menu=[
  {text:"Программа",url:"./program.html"},
  {text:"Участникам",links:[
   ["Регистрация","./registration.html"],["Тезисы и материалы","./materials.html"],["Шаблон постера","./poster.html"],["Организационный взнос","./fee.html"],["Аккредитация СМИ","./press.html"]]},
- {text:"Выставка",url:"./exhibition.html"},
+ {text:"Выставка",url:exhibitionUrl},
  {text:"Новости",url:"./news.html"},
  {text:"Контакты",url:"./contacts.html"}
 ]
@@ -26,8 +28,8 @@ export function Header({current=""}:{current?:string}){
  return <header ref={root} className="topbar"><div className="wrap head-in">
   <a href="./index.html" className="mark" aria-label="Российское научное приборостроение — главная"><img width="74" height="66" alt="Логотип конференции" src="./assets/logo.jpg"/></a>
   <nav className={mobile?"menu shown":"menu"} aria-label="Основное меню" id="nav" onClick={e=>{if((e.target as Element).closest("a")){setOpened("");setMobile(false)}}}>
-   {menu.map(item=><div className={'nav-item '+((item.url==='./'+(current||'index')+'.html'||item.links?.some(l=>l[1]==='./'+current+'.html'))?'active':'')} key={item.text}>
-    {item.url?<a href={item.url} aria-current={item.url==='./'+(current||'index')+'.html'?'page':undefined}>{item.text}</a>:
+   {menu.map(item=><div className={'nav-item '+((item.url?.split('?')[0]==='./'+(current||'index')+'.html'||item.links?.some(l=>l[1]==='./'+current+'.html'))?'active':'')} key={item.text}>
+    {item.url?<a href={item.url} aria-current={item.url?.split('?')[0]==='./'+(current||'index')+'.html'?'page':undefined}>{item.text}</a>:
      <><button aria-expanded={item.text===opened} onClick={()=>setOpened(item.text===opened?"":item.text)}>{item.text}<ChevronDown size={16}/></button>
      {item.text===opened&&<div className="submenu">{item.links?.map(([text,url])=><a key={url} href={url}>{text}</a>)}</div>}</>}
    </div>)}
