@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react'
 import {ChevronDown, UserRound, Menu, X, Mail, MapPin, Phone, Map as MapIcon, Image as Photo, Building2} from 'lucide-react'
 
 // Use a fresh page URL for visitors who still have the initial HTML cached.
-export const exhibitionUrl='./exhibition.html?v=b8d0e87'
+export const exhibitionUrl='./exhibition.html?v=payment1'
 const menu=[
  {text:"Главная",url:"./index.html"},
  {text:"О конференции",links:[

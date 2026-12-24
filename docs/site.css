@@ -301,3 +301,14 @@ button.trash:hover,.danger,.error{color:#a52330}
   .xp-time{margin-top:15px;padding-top:13px}.xp-terms{margin-top:24px;padding-top:20px}
 }
 @media(max-width:370px){.xp-row{gap:3px}.xp-hall{padding-inline:5px}.xp-plan{padding-inline:6px}}
+
+/* Stand payment */
+.xp-pay-link{display:flex;align-items:center;justify-content:center;gap:9px;width:fit-content;min-height:42px;margin:9px auto -5px;color:var(--blue);font:700 1rem/1.35 Manrope,Arial,sans-serif;text-underline-offset:4px}
+.xp-pay-link:hover{text-decoration:underline}
+.xp-payment{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:32px;padding:24px 28px;border:1px solid var(--line);border-radius:18px;scroll-margin-top:28px}
+.xp-payment:target{border-color:#7da5ec;background:#f6faff}
+.xp-payment p{margin-top:7px;max-width:670px;font-size:.97rem;line-height:1.55}
+.xp-payment .btn{flex-shrink:0}
+.xp-payment+.xp-terms{border-top:none;padding-top:0}
+@media(max-width:860px){.xp-payment{align-items:flex-start;flex-direction:column;gap:15px}.xp-pay-link{margin:9px 0 -5px}}
+@media(max-width:680px){.xp-payment{margin-top:22px;padding:19px;border-radius:14px}.xp-payment .btn{width:100%}.xp-pay-link{margin-inline:auto}}
