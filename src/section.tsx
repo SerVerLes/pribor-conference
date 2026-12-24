@@ -6,9 +6,10 @@ import Cabinet from './cabinet'
 import Program from './program'
 import committee from './committee.json'
 import Poster from './poster'
+import {Exhibition} from './exhibition'
 
 export const titles:Record<string,string>={
- about:'О конференции',committee:'Организационный комитет',program:'Программа конференции',materials:'Тезисы и материалы',fee:'Организационный взнос',news:'Новости',contacts:'Контакты',registration:'Регистрация',press:'Аккредитация СМИ',cabinet:'Личный кабинет',poster:'Шаблон постера'
+ about:'О конференции',committee:'Организационный комитет',program:'Программа конференции',materials:'Тезисы и материалы',fee:'Организационный взнос',news:'Новости',contacts:'Контакты',registration:'Регистрация',press:'Аккредитация СМИ',cabinet:'Личный кабинет',poster:'Шаблон постера',exhibition:'Выставка научных приборов'
 }
 const topics=['Лазерные системы','Оптическое оборудование','Электронная микроскопия','Масс-спектрометрия','Генетические технологии','Магнитный резонанс','Искусственный интеллект в приборостроении','Медицинское оборудование','Фармацевтика','Научное оборудование для сельского хозяйства','Приборы для физических и химических исследований']
 const people=[
@@ -81,11 +82,12 @@ function NewsPage(){
  <figure id="opening" className="subsection"><img src="./assets/opening.jpg" loading="lazy" alt="Участники конференции в зале Дома учёных"/><figcaption>Открытие конференции, 14 октября 2025 года. Фото Анастасии Арбузовой.</figcaption></figure></>
 }
 export default function Page({section}:{section:string}){
- const pages:Record<string,React.ReactNode>={about:<About/>,committee:<Committee/>,fee:<Fee/>,contacts:<Contacts/>,program:<Program/>,news:<NewsPage/>,materials:<Materials/>,poster:<Poster/>}
+ const pages:Record<string,React.ReactNode>={about:<About/>,committee:<Committee/>,fee:<Fee/>,contacts:<Contacts/>,program:<Program/>,news:<NewsPage/>,materials:<Materials/>,poster:<Poster/>,exhibition:<Exhibition mode="shared"/>}
  return <><Header current={section}/><main>
   <div className="subhero"><div className="wrap">
-    <div className="crumb"><a href="./index.html">Главная</a><ChevronRight size={16}/><span>Конференция 2025</span></div>
+    <div className="crumb"><a href="./index.html">Главная</a><ChevronRight size={16}/><span>{section==='exhibition'?'Выставка':'Конференция 2025'}</span></div>
     <h1>{titles[section]}</h1>
+    {section==='exhibition'&&<p className="xp-intro">Приглашаем научные коллективы и производителей представить свои приборы и оборудование участникам конференции.</p>}
   </div></div>
   <div className="wrap inner">{pages[section]||<Cabinet mode={section}/>}</div>
  </main><Footer/></>

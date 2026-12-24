@@ -9,6 +9,7 @@ const menu=[
  {text:"Программа",url:"./program.html"},
  {text:"Участникам",links:[
   ["Регистрация","./registration.html"],["Тезисы и материалы","./materials.html"],["Шаблон постера","./poster.html"],["Организационный взнос","./fee.html"],["Аккредитация СМИ","./press.html"]]},
+ {text:"Выставка",url:"./exhibition.html"},
  {text:"Новости",url:"./news.html"},
  {text:"Контакты",url:"./contacts.html"}
 ]
