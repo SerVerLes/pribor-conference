@@ -2,9 +2,9 @@
 export const layout = 'gk-v1'
 export const range = (n:number, start=1) => Array.from({length:n}, (_,i)=>i+start)
 export const zones = {
-  foyer: {name:'Фойе КЗ', floor:2, lots:range(5).map(n=>'S'+n)},
-  hall: {name:'Холл ГК', floor:1, lots:range(5,6).map(n=>'S'+n)},
-  corridor: {name:'Коридор ГК', floor:1, lots:range(20).map(n=>'E'+n)}
+  foyer: {name:'Фойе Концертного зала', floor:2, lots:range(5).map(n=>'S'+n)},
+  hall: {name:'Холл Главного корпуса', floor:1, lots:range(5,6).map(n=>'S'+n)},
+  corridor: {name:'Коридор Главного корпуса', floor:1, lots:range(20).map(n=>'E'+n)}
 }
 export type Zone = keyof typeof zones
 export function zoneOf(lot:string):Zone {
@@ -21,7 +21,7 @@ export function adjacent(lot:string){
 export const num = (lot:string)=>lot.slice(1)
 export function place(lot:string) {
   const z=zones[zoneOf(lot)]
-  return z.name+' · '+z.floor+' этаж'
+  return z.name+' — '+z.floor+' этаж'
 }
 export type Pass={stand:string,extra:string|null,receipt:string,expires:number}
 export type Board={layout:string,occupied:string[],mine:Pass|null,now:number,hallOpen:boolean,error?:string}

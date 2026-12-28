@@ -1,6 +1,6 @@
 "use client"
 import {useCallback,useEffect,useRef,useState} from 'react'
-import {Building2,Boxes,Check,Clock3,Copy,CreditCard,LockKeyhole,RefreshCw,TicketCheck} from 'lucide-react'
+import {Building2,Boxes,Check,Clock3,Copy,CreditCard,ArrowDown,LockKeyhole,RefreshCw,TicketCheck} from 'lucide-react'
 import {FloorPlan} from './floor-plan'
 import {adjacent,cleanMail,isLot,layout,num,place,validINN,validMail,zoneOf,zones,type Board,type Pass,type Zone} from './stands'
 
@@ -148,7 +148,12 @@ export function Exhibition({mode}:{mode:Mode}){
   const ready=!!board&&!offline
   const mine=ready?board.mine:null
   const equipment=zone==='corridor'
-  const locked=zone==='hall'&&!board?.hallOpen
+  const locked=(id:string)=>zoneOf(id)==='hall'&&!board?.hallOpen
+  const maps:Zone[]=equipment?['corridor']:['foyer','hall']
+  const availableZone:Zone=equipment?'corridor':board?.hallOpen?'hall':'foyer'
+  const panelZone=mine&&isLot(mine.stand)&&maps.includes(zoneOf(mine.stand))?zoneOf(mine.stand):availableZone
+  const panel=useRef<HTMLElement>(null)
+  function goToForm(){panel.current?.focus({preventScroll:true});panel.current?.scrollIntoView({block:'nearest'})}
   const busy=(id:string)=>!!board?.occupied.includes(id)
   const free=(z:Zone)=>zones[z].lots.filter(id=>!busy(id)).length
   const base=mine?.stand||first
@@ -159,14 +164,14 @@ export function Exhibition({mode}:{mode:Mode}){
     if(!ready)return 'unknown'
     if(id===mine?.stand||id===mine?.extra)return 'mine'
     if(busy(id))return 'busy'
-    if(locked)return 'locked'
+    if(locked(id))return 'locked'
     if(id===first||id===extra)return 'selected'
     if(options.includes(id))return 'next'
     return 'free'
   }
-  const allowed=(id:string)=>!!(ready&&!locked&&!busy(id)&&!saving&&!confirmation&&(!mine||options.includes(id)))
+  const allowed=(id:string)=>!!(ready&&!locked(id)&&!busy(id)&&!saving&&!confirmation&&(!mine||options.includes(id)))
   function change(z:Zone){
-    if(z===zone||saving)return
+    if(saving||z===zone||z==='foyer'&&!equipment)return
     setConfirmation('');setNote('');remember(empty(z))
   }
   function select(id:string){
@@ -175,7 +180,7 @@ export function Exhibition({mode}:{mode:Mode}){
     if(id===extra)remember({...draft,extra:''})
     else if(id===first)remember(empty(zone))
     else if(options.includes(id))remember({...draft,extra:id})
-    else remember({zone,first:id,extra:''})
+    else remember({zone:zoneOf(id),first:id,extra:''})
   }
   function hold(){
     const mail=cleanMail(email)
@@ -195,31 +200,31 @@ export function Exhibition({mode}:{mode:Mode}){
   </div>
 
   return <section className="expo" aria-label="Выбор стенда">
-    <div className="bo-head"><h2>Выберите площадку</h2>
-      <div className="bo-switch" role="group" aria-label="Тип участника">
-        <button type="button" disabled={saving} aria-pressed={!equipment} onClick={()=>change('foyer')}><Building2 size={20}/>Спонсоры</button>
-        <button type="button" disabled={saving} aria-pressed={equipment} onClick={()=>change('corridor')}><Boxes size={20}/>Производители и разработчики</button>
+    <div className="bo-head">
+      <h2 id="participant-type">Выберите категорию участника</h2>
+      <div className="bo-switch" role="group" aria-labelledby="participant-type">
+        <button type="button" disabled={saving} aria-label="Спонсоры" aria-pressed={!equipment} onClick={()=>change('foyer')}>
+          <Building2 size={26}/><span>Спонсоры<small>Фойе и холл · 3 × 3 м</small></span><i>{!equipment&&<Check size={15}/>}</i>
+        </button>
+        <button type="button" disabled={saving} aria-label="Производители и разработчики" aria-pressed={equipment} onClick={()=>change('corridor')}>
+          <Boxes size={26}/><span>Производители и разработчики<small>Коридор · 2 × 3 м</small></span><i>{equipment&&<Check size={15}/>}</i>
+        </button>
       </div>
     </div>
-    {!equipment?<div className="bo-floors" role="group" aria-label="Этаж для спонсоров">
-      <button type="button" disabled={saving} aria-pressed={zone==='foyer'} onClick={()=>change('foyer')}>Фойе КЗ · 2 этаж</button>
-      <button type="button" disabled={saving} aria-pressed={zone==='hall'} onClick={()=>change('hall')}>{ready&&!board.hallOpen&&<LockKeyhole size={15}/>}Холл ГК · 1 этаж</button>
-    </div>:<p className="bo-rule">Для производителей и разработчиков научного оборудования. Нумерация идёт от входа в ГК слева направо.</p>}
-    <div className={'bo-layout'+(equipment?' bo-long':'')}>
-      <div className="bo-map">
-        <FloorPlan key={zone} zone={zone} state={state} allowed={allowed} choose={select}/>
-        <div className="bo-map-foot">
-          <div className="bo-legend"><span><i className="fp-free"/>Свободно</span><span><i className="fp-selected"/>Выбрано</span>
-            <span><i className="fp-busy"><LockKeyhole size={11}/></i>Занято</span><span><i className="fp-mine"><Check size={12}/></i>Ваша бронь</span>
-            {options.length>0&&<span><i className="fp-next"/>Соседнее место</span>}
-            {locked&&<span><i className="fp-locked"/>Закрыто</span>}
-          </div>
-          <strong role="status">{preview?'Схема':offline?'Нет связи':!ready?'Проверяем места…':locked?'Бронь закрыта':'Свободно '+free(zone)+' из '+zones[zone].lots.length}</strong>
+    {equipment&&<p className="bo-rule">Стенды производителей и разработчиков научного оборудования идут от входа справа налево. Место № 1 находится у входа, № 20 — у лестницы.</p>}
+    <div className={'bo-layout'+(equipment?' bo-long':' bo-stack')+' panel-'+panelZone}>
+      {maps.map(z=>{
+        const closed=z==='hall'&&!board?.hallOpen
+        const status=preview?'Схема':offline?'Нет связи':!ready?'Проверяем места…':closed?'Бронь закрыта':'Свободно '+free(z)+' из '+zones[z].lots.length
+        return <div className={'bo-map map-'+z} key={z} id={'map-'+z}>
+          <FloorPlan zone={z} state={state} allowed={allowed} choose={select} status={status} goToForm={goToForm}/>
+          {z==='foyer'&&ready&&board.hallOpen&&<div className="bo-floor-note open" role="status">
+            {free('hall')>0?<a href="#map-hall"><ArrowDown size={20}/>Все места в фойе заняты. Выберите место ниже, на 1 этаже.</a>:'Все места на обоих этажах заняты.'}
+          </div>}
+          {closed&&ready&&<p className="bo-floor-note"><LockKeyhole size={17}/>Бронь на 1 этаже откроется, когда займут все пять мест на 2 этаже.</p>}
         </div>
-        {zone==='foyer'&&<p className="bo-map-note">Пожарный проход справа ведёт в концертный зал. Дверь обычно закрыта. Размещение стендов в проходе запрещено.</p>}
-        {zone==='hall'&&locked&&ready&&<p className="bo-map-note">Бронь в холле откроется после заполнения фойе КЗ.</p>}
-      </div>
-      <aside className="bo-panel" aria-label="Бронирование">
+      })}
+      <aside className="bo-panel" ref={panel} tabIndex={-1} aria-label="Бронирование">
         {preview?<p>Предварительная схема выставки</p>:
          offline?<><h3>Не удалось проверить занятость</h3><p>Обновите схему после восстановления связи.</p>
          <button className="btn outline" onClick={()=>refresh()}><RefreshCw/>Обновить</button>
@@ -227,16 +232,17 @@ export function Exhibition({mode}:{mode:Mode}){
          !ready?<p>Проверяем свободные места…</p>:
          <><div className="bo-detail">
           {mine?<><Ticket key={mine.receipt} pass={mine}/>
-            {isLot(mine.stand)&&zoneOf(mine.stand)!==zone&&<button className="bo-link" onClick={()=>change(zoneOf(mine.stand))}>Показать мою бронь</button>}
+            {isLot(mine.stand)&&!maps.includes(zoneOf(mine.stand))&&<button className="bo-link" onClick={()=>change(zoneOf(mine.stand))}>Показать мою бронь</button>}
             {mine.stand.startsWith('E')&&<p>{mine.extra?'Первый лот бесплатный, второй платный. Сумма уточняется.':'Первый лот бесплатный · 6 м²'}</p>}
             {mine.stand.startsWith('S')&&<p>Спонсорское место · 9 м². Стоимость уточняется.</p>}
           </>:<>
-            <h3>{first?(extra?'Места № ':'Место № ')+labels(first,extra):locked?'Холл пока закрыт':!free(zone)?'Все места заняты':'Выберите место'}</h3>
+            <h3>{first?(extra?'Места № ':'Место № ')+labels(first,extra):!free(availableZone)?'Все места заняты':'Выберите место'}</h3>
             <p className="bo-area">{equipment?'2 × 3 м · 6 м²':'3 × 3 м · 9 м²'} за лот</p>
             <p>{equipment?'Первый лот бесплатный. Для двойного стенда выберите два места рядом, без прохода между ними.':'Один платный лот на организацию. Стоимость уточняется.'}</p>
-            {!equipment&&<p>{locked?'Сначала выберите одно из пяти мест в фойе КЗ.':'Дополнительные места в холле ГК доступны, когда все пять мест в фойе заняты.'}</p>}
-            {locked&&<button type="button" className="btn primary" onClick={()=>change('foyer')}>К местам в фойе</button>}
-            {!equipment&&zone==='foyer'&&board.hallOpen&&<button type="button" className="btn primary" onClick={()=>change('hall')}>К местам в холле ГК</button>}
+            {first&&<p className="bo-location">{place(first)}</p>}
+            {!equipment&&!first&&<p>{board.hallOpen?
+              (free('hall')?<a href="#map-hall" className="bo-link">Доступны места на 1 этаже ↓</a>:'Свободных мест пока нет.'):
+              'Сначала бронируются места в фойе на 2 этаже. После заполнения фойе откроется холл на 1 этаже.'}</p>}
           </>}
           {!confirmation&&neighbors}
          </div>
@@ -248,7 +254,7 @@ export function Exhibition({mode}:{mode:Mode}){
              {extra&&<button className="btn primary" disabled={saving} onClick={()=>modify('expand')}>Добавить № {num(extra)} платно</button>}
              {mine.extra&&<button className="btn outline" disabled={saving} onClick={()=>setConfirmation('shrink')}>Освободить № {num(mine.extra)}</button>}
              <button className="bo-link" disabled={saving} onClick={()=>setConfirmation('release')}>Отменить бронь</button>
-           </>:!locked&&free(zone)>0&&<>
+           </>:free(availableZone)>0&&<>
              {first&&<div className="bo-fields">
               {!equipment&&<label>ИНН организации<input inputMode="numeric" autoComplete="off" maxLength={10} value={inn} placeholder="10 цифр" disabled={saving} onChange={e=>{setInn(e.target.value.replace(/\D/g,''));setNote('')}}/></label>}
               <label>Контактная почта<input type="email" autoComplete="email" maxLength={254} value={email} placeholder="name@company.ru" disabled={saving} onChange={e=>{setEmail(e.target.value);setNote('')}}/></label>
